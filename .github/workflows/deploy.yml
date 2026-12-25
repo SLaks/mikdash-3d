@@ -25,20 +25,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Run full Mishkan source-cited invariants test suite
-        run: npm run test:invariants
+      - name: Strict TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Strict ESLint check (zero warnings)
+        run: npm run lint
+
+      - name: Run Vitest unit & invariant test suite with coverage
+        run: npm run test:coverage
 
       - name: Build static site with relative paths
         run: npm run build
-
-      - name: Copy data JSON into dist/
-        run: |
-          mkdir -p dist/data
-          cp data/agent_managed.json dist/data/agent_managed.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
