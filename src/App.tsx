@@ -42,6 +42,8 @@ const INITIAL_OPINIONS: OpinionSelectionMap = {
   yerios: 'rashi-drape',
   menorah: 'curved',
   aronPoles: 'ew-push',
+  menorahBase: 'tripod',
+  mizbeachLedge: 'mid-grating',
 };
 
 const INITIAL_LAYERS: LayerVisibilityMap = {

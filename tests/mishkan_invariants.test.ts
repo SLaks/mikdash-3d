@@ -30,6 +30,8 @@ const DEFAULT_OPINIONS: OpinionSelectionMap = {
   yerios: 'rashi-drape',
   menorah: 'curved',
   aronPoles: 'ew-push',
+  menorahBase: 'tripod',
+  mizbeachLedge: 'mid-grating',
 };
 
 describe('Mishkan structural & halachic invariants', () => {
@@ -129,8 +131,8 @@ describe('Mishkan structural & halachic invariants', () => {
 });
 
 describe('Mefarshim opinions, provenance, registry & helpers', () => {
-  it('All 5 opinions have pasuk trigger, variants, derivations, and deltas', () => {
-    expect(mishkanData.opinions).toHaveLength(5);
+  it('All 7 opinions have pasuk trigger, variants, derivations, and deltas', () => {
+    expect(mishkanData.opinions).toHaveLength(7);
     for (const op of mishkanData.opinions) {
       expect(op.pasuk.length).toBeGreaterThan(0);
       expect(op.pasukHe.length).toBeGreaterThan(0);
@@ -163,9 +165,9 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     expect(resolveOpinionVariant([], DEFAULT_OPINIONS, 'kerashim')).toBeUndefined();
   });
 
-  it('All 9 mefarshim, 16 https source URLs, and 10 component provenance callouts valid', () => {
-    expect(mishkanData.mefarshimIndex).toHaveLength(9);
-    expect(mishkanData.sources).toHaveLength(16);
+  it('All 15 mefarshim, 27 https source URLs, and 10 component provenance callouts valid', () => {
+    expect(mishkanData.mefarshimIndex).toHaveLength(15);
+    expect(mishkanData.sources).toHaveLength(27);
     for (const s of mishkanData.sources) {
       expect(s.url.startsWith('https://')).toBe(true);
     }
@@ -203,6 +205,28 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     expect(pickLocalizedLabel('he', 'Court', 'חצר')).toBe('חצר');
     expect(PRESERVED_HEBREW_TERMS).toContain('משכן');
     expect(PRESERVED_HEBREW_TERMS).toContain('כבש');
+  });
+
+  it('Expanded sefarim sources include Menachot 28b, Zevachim 62a, Rambam, Sforno, Or HaChaim, Kli Yakar, and Midrash Rabbah', () => {
+    const sourceIds = new Set(mishkanData.sources.map((s) => s.id));
+    for (const id of [
+      'menachot-28b',
+      'zevachim-62a',
+      'yoma-54a-keruvim',
+      'sforno-exodus',
+      'kli-yakar-26-1',
+      'or-hachaim-26-15',
+      'bamidbar-rabbah-12',
+      'shemot-rabbah-35',
+      'tanchuma-terumah',
+      'rambam-beis-habechira-3',
+    ]) {
+      expect(sourceIds.has(id)).toBe(true);
+    }
+    const baseOp = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'menorahBase');
+    expect(baseOp?.geometry.baseStyle).toBe('tripod');
+    const ledgeOp = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'mizbeachLedge');
+    expect(ledgeOp?.geometry.gratingStyle).toBe('mid-grating');
   });
 
   it('Multi-structure registry and GitHub Pages TS configuration exist', () => {

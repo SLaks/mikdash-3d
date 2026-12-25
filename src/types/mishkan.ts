@@ -25,7 +25,9 @@ export type OpinionId =
   | 'berichim'
   | 'yerios'
   | 'menorah'
-  | 'aronPoles';
+  | 'aronPoles'
+  | 'menorahBase'
+  | 'mizbeachLedge';
 
 export type ProvenanceKind = 'explicit' | 'derived' | 'assumed';
 
@@ -179,6 +181,8 @@ export interface OpinionGeometry {
   readonly branchStyle?: 'curved' | 'straight';
   readonly rotationY?: number;
   readonly poleSpan?: number;
+  readonly baseStyle?: 'tripod' | 'stepped-pedestal';
+  readonly gratingStyle?: 'karkov-band' | 'mid-grating';
 }
 
 export interface OpinionVariant {

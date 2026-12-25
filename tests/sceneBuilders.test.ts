@@ -17,6 +17,8 @@ const DEFAULT_OPINIONS: OpinionSelectionMap = {
   yerios: 'rashi-drape',
   menorah: 'curved',
   aronPoles: 'ew-push',
+  menorahBase: 'tripod',
+  mizbeachLedge: 'mid-grating',
 };
 
 const ALL_VISIBLE: LayerVisibilityMap = {
@@ -77,6 +79,8 @@ describe('Three.js sceneBuilders', () => {
       yerios: 'ramban-drape',
       menorah: 'straight',
       aronPoles: 'ns-parallel',
+      menorahBase: 'stepped-pedestal',
+      mizbeachLedge: 'karkov-band',
     };
     const layersB = buildMishkanLayers(mishkanData, altOpinions);
     expect(layersB.innerKeilim.children.length).toBeGreaterThan(0);

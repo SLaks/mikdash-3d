@@ -120,6 +120,8 @@ export function buildMishkanLayers(
   const yeriosVar = resolveOpinionVariant(data.opinions, opinionSelections, 'yerios');
   const menorahVar = resolveOpinionVariant(data.opinions, opinionSelections, 'menorah');
   const aronVar = resolveOpinionVariant(data.opinions, opinionSelections, 'aronPoles');
+  const menorahBaseVar = resolveOpinionVariant(data.opinions, opinionSelections, 'menorahBase');
+  const mizbeachLedgeVar = resolveOpinionVariant(data.opinions, opinionSelections, 'mizbeachLedge');
 
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4a438, metalness: 0.78, roughness: 0.25 });
   const pureGoldMat = new THREE.MeshStandardMaterial({ color: 0xf1c24b, metalness: 0.85, roughness: 0.18 });
@@ -457,11 +459,31 @@ export function buildMishkanLayers(
 
     const me = d.menorah;
     const meGroup = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.55, 0.45, 12), pureGoldMat);
-    base.position.y = 0.225;
+    const baseStyle = menorahBaseVar?.geometry.baseStyle ?? 'tripod';
+    if (baseStyle === 'tripod') {
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI * 2) / 3;
+        const legCurve = new THREE.LineCurve3(
+          new THREE.Vector3(0, 0.5, 0),
+          new THREE.Vector3(Math.cos(angle) * 0.55, 0, Math.sin(angle) * 0.55)
+        );
+        const leg = new THREE.Mesh(
+          new THREE.TubeGeometry(legCurve, 6, 0.065, 8, false),
+          pureGoldMat
+        );
+        meGroup.add(leg);
+      }
+    } else {
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.55, 0.45, 12),
+        pureGoldMat
+      );
+      base.position.y = 0.225;
+      meGroup.add(base);
+    }
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, me.height, 12), pureGoldMat);
     shaft.position.y = me.height / 2;
-    meGroup.add(base, shaft);
+    meGroup.add(shaft);
 
     const isStraight = menorahVar?.geometry.branchStyle === 'straight';
     const branchSpecs: readonly { readonly r: number; readonly y0: number }[] = [
@@ -527,6 +549,22 @@ export function buildMishkanLayers(
     altarBody.castShadow = true;
     altarBody.receiveShadow = true;
     mnGroup.add(altarBody);
+
+    const gratingStyle = mizbeachLedgeVar?.geometry.gratingStyle ?? 'mid-grating';
+    const bandMat = new THREE.MeshStandardMaterial({
+      color: gratingStyle === 'karkov-band' ? 0xd99b43 : 0x7c4820,
+      metalness: 0.78,
+      roughness: 0.3,
+    });
+    const bandY = gratingStyle === 'karkov-band' ? mn.height - 0.35 : mn.height / 2;
+    const bandWidth = gratingStyle === 'karkov-band' ? mn.length + 0.65 : mn.length + 0.18;
+    const bandHeight = gratingStyle === 'karkov-band' ? 0.22 : 0.42;
+    const band = new THREE.Mesh(
+      new THREE.BoxGeometry(bandWidth, bandHeight, bandWidth),
+      bandMat
+    );
+    band.position.y = bandY;
+    mnGroup.add(band);
 
     for (const hx of [-mn.length / 2 + mn.hornSize / 2, mn.length / 2 - mn.hornSize / 2]) {
       for (const hz of [-mn.width / 2 + mn.hornSize / 2, mn.width / 2 - mn.hornSize / 2]) {
