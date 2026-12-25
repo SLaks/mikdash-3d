@@ -150,3 +150,29 @@ export function resolveOpinionVariant(
   const selectedId = selections[opinionId];
   return group.variants.find((v) => v.id === selectedId) ?? group.variants[0];
 }
+
+export interface AronWorldPoleStats {
+  readonly bodySpanX: number;
+  readonly bodySpanZ: number;
+  readonly poleAxis: 'east-west' | 'north-south';
+  readonly eastTipX: number;
+  readonly westTipX: number;
+}
+
+export function computeAronPoleGeometryWorld(
+  dims: MishkanDimensions,
+  rotationY: number
+): AronWorldPoleStats {
+  const a = dims.aron;
+  const isRotated90 = Math.abs(Math.sin(rotationY)) > 0.7;
+  // Base orientation (rotationY = 0, ew-push):
+  //   body is 1.5 amos East-West (X) x 2.5 amos North-South (Z)
+  //   poles attach to N/S ends and run East-West (X) toward the Paroches at X = -20
+  const bodySpanX = isRotated90 ? a.length : a.width;
+  const bodySpanZ = isRotated90 ? a.width : a.length;
+  const poleAxis = isRotated90 ? 'north-south' : 'east-west';
+  const poleHalf = a.poleLength / 2;
+  const eastTipX = isRotated90 ? a.centerX : a.centerX + poleHalf;
+  const westTipX = isRotated90 ? a.centerX : a.centerX - poleHalf;
+  return { bodySpanX, bodySpanZ, poleAxis, eastTipX, westTipX };
+}

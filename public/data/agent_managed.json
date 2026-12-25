@@ -127,7 +127,14 @@
       "centerZ": -2.5,
       "length": 2,
       "width": 1,
-      "height": 1.5
+      "height": 1.5,
+      "stackCount": 2,
+      "loavesPerStack": 6,
+      "totalLoaves": 12,
+      "snifinCount": 4,
+      "kanimPerStack": 14,
+      "totalKanim": 28,
+      "bazichinCount": 2
     },
     "menorah": {
       "centerX": -10,
@@ -418,11 +425,11 @@
           "label": "East–West (Pressing Toward Paroches)",
           "he": "ממזרח למערב כלפי הפרוכת",
           "authorities": "Menachos 98b, Rashi",
-          "deltaLabel": "Aron rotation: 90° (poles along E–W axis toward Paroches)",
-          "derivation": "Gemara (Menachos 98b) derives that the poles ran toward the Paroches, gently protruding into the curtain like two focal points.",
+          "deltaLabel": "Body: 2.5 N–S × 1.5 E–W · Poles along E–W axis pressing Paroches",
+          "derivation": "Yoma 54a & Menachot 98b: the 2.5-amah length runs North–South while the two poles attach to the 1.5-amah sides and extend East–West, pressing toward the Paroches (X = -20).",
           "summary": "The 2.5-amah length of the Aron runs North–South parallel to the Paroches while its poles extend East–West, gently touching the inner side of the Paroches.",
           "geometry": {
-            "rotationY": 1.5708,
+            "rotationY": 0,
             "poleSpan": 5
           }
         },
@@ -431,11 +438,11 @@
           "label": "North–South (Parallel to Paroches)",
           "he": "מצפון לדרום מקביל לפרוכת",
           "authorities": "Alternative opinion discussed in Menachos 98b / Tosafos",
-          "deltaLabel": "Aron rotation: 0° (poles parallel to North/South walls)",
+          "deltaLabel": "Body rotated 90° · Poles along N–S axis parallel to Paroches",
           "derivation": "Alternative reading discussed in Menachos 98b considering the 2.5-amah length running East–West between the rear wall and Paroches.",
           "summary": "The Aron's long axis runs East–West with poles parallel to the North and South walls.",
           "geometry": {
-            "rotationY": 0,
+            "rotationY": 1.5707963267948966,
             "poleSpan": 5
           }
         }
@@ -508,6 +515,74 @@
           }
         }
       ]
+    },
+    {
+      "id": "lechemShape",
+      "title": "Lechem HaPanim Shape",
+      "he": "צורת לחם הפנים והקנים",
+      "pasuk": "Exodus 25:29–30; Menachot 94b–97a",
+      "pasukHe": "וְנָתַתָּ עַל הַשֻּׁלְחָן לֶחֶם פָּנִים לְפָנַי תָּמִיד",
+      "highlightComponentId": "shulchan",
+      "variants": [
+        {
+          "id": "teiva-perutza",
+          "label": "Open Box / U-Shape (Rashi — תיבה פרוצה)",
+          "he": "תיבה פרוצה משתי רוחותיה (רש״י)",
+          "authorities": "Rashi on Exodus 25:29, Menachot 94b",
+          "deltaLabel": "Folded vertical side walls · 4 snifin · 28 kanim · 2 bazichin",
+          "derivation": "Rashi explains the loaves were shaped like an open-ended box with upturned side walls resting on 28 golden half-tubes (kanim) between 4 forked posts (snifin).",
+          "summary": "Each of the 12 loaves has crisp vertical upturned side walls supported by 14 golden half-tubes per stack.",
+          "geometry": {
+            "loafShape": "teiva-perutza"
+          }
+        },
+        {
+          "id": "sefina-rokedes",
+          "label": "Dancing Boat / Curved Profile (Rambam — ספינה רוקדת)",
+          "he": "ספינה רוקדת (רמב״ם תמידין ומוספין ה׳)",
+          "authorities": "Rambam (Hilchos Temidin U’Musafin 5:1–5)",
+          "deltaLabel": "Angled/curved upturned ends · 4 snifin · 28 kanim · 2 bazichin",
+          "derivation": "Describes each loaf curving gently upward at its ends like a rocking boat while stacked between the four golden snifin.",
+          "summary": "Each of the 12 loaves has gently sloped boat-like upturned ends separated by the 28 golden half-tubes.",
+          "geometry": {
+            "loafShape": "sefina-rokedes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chatzerHeight",
+      "title": "Chatzer Hangings Height",
+      "he": "גובה קלעי החצר",
+      "pasuk": "Exodus 27:18; Zevachim 59b",
+      "pasukHe": "אֹרֶךְ הֶחָצֵר מֵאָה בָאַמָּה... וְקֹמָה חָמֵשׁ אַמּוֹת",
+      "highlightComponentId": "chatzer",
+      "variants": [
+        {
+          "id": "five-amos",
+          "label": "5 Amos High (Peshat / R’ Yose — 5 אמות)",
+          "he": "חמש אמות (פשט הפסוק / רבי יוסי)",
+          "authorities": "Exodus 27:18, R’ Yose (Zevachim 59b)",
+          "deltaLabel": "Kelaim, pillars & East gate height: 5 amos",
+          "derivation": "Direct literal reading of Exodus 27:18 (\"height five cubits\") — the Mishkan and Mizbeach remain visible above the courtyard curtains.",
+          "summary": "The courtyard curtains, pillars, and eastern gate stand 5 amos tall.",
+          "geometry": {
+            "chatzerWallHeight": 5
+          }
+        },
+        {
+          "id": "fifteen-amos",
+          "label": "15 Amos High (R’ Yehuda — 15 אמות)",
+          "he": "חמש עשרה אמה (רבי יהודה — זבחים נ״ט ע״ב)",
+          "authorities": "R’ Yehuda (Zevachim 59b)",
+          "deltaLabel": "Kelaim, pillars & East gate height: 15 amos (+5 above Mishkan)",
+          "derivation": "R’ Yehuda derives in Zevachim 59b that the courtyard curtains stood 15 amos tall—5 amos higher than the 10-amah Mishkan.",
+          "summary": "The courtyard curtains, pillars, and eastern gate rise 15 amos high, screening the entire 10-amah Mishkan.",
+          "geometry": {
+            "chatzerWallHeight": 15
+          }
+        }
+      ]
     }
   ],
   "components": [
@@ -529,7 +604,7 @@
           "kind": "explicit",
           "claim": "100×50 amos, 5 amos tall, 20-amah eastern gate",
           "source": "Exodus 27:14–18",
-          "url": "https://www.sefaria.org/Exodus.27.1"
+          "url": "https://www.sefaria.org/Exodus.27.18"
         },
         {
           "kind": "derived",
@@ -541,7 +616,13 @@
           "kind": "assumed",
           "claim": "Uniform ground sand albedo and visual pillar thickness",
           "source": "Visual representation (sources silent on exact post diameter)",
-          "url": "https://www.sefaria.org/Exodus.27.1"
+          "url": "https://www.sefaria.org/Exodus.27.18"
+        },
+        {
+          "kind": "derived",
+          "claim": "Machlokes on courtyard curtain height: 5 amos (Exodus 27:18 / R’ Yose) vs 15 amos (R’ Yehuda)",
+          "source": "Zevachim 59b; Exodus 27:18",
+          "url": "https://www.sefaria.org/Zevachim.59b"
         }
       ],
       "commentary": [
@@ -558,7 +639,7 @@
           "note": "Notes that the open linen courtyard visually separates the camp from the inner sanctity of the Ohel Moed."
         }
       ],
-      "sourceUrl": "https://www.sefaria.org/Exodus.27.1"
+      "sourceUrl": "https://www.sefaria.org/Exodus.27.18"
     },
     {
       "id": "kerashim",
@@ -578,7 +659,7 @@
           "kind": "explicit",
           "claim": "10×1.5 amos per board; 20N, 20S, 6W + 2 corners = 48 boards, 96 sockets",
           "source": "Exodus 26:16–25",
-          "url": "https://www.sefaria.org/Exodus.26"
+          "url": "https://www.sefaria.org/Exodus.26.15"
         },
         {
           "kind": "derived",
@@ -760,6 +841,12 @@
           "claim": "Keruvim facing posture symbolizes the bond between Hashem and Israel",
           "source": "Yoma 54a:11",
           "url": "https://www.sefaria.org/topics/keruvim"
+        },
+        {
+          "kind": "derived",
+          "claim": "Poles run East–West (parallel to the 1.5-amah sides) pressing eastward into the Paroches",
+          "source": "Yoma 54a",
+          "url": "https://www.sefaria.org/Yoma.54a"
         }
       ],
       "commentary": [
@@ -788,7 +875,7 @@
         "width": 1,
         "height": 1.5
       },
-      "dimensionNote": "2 × 1 × 1.5 amos, positioned on the North side of the Kodesh, 2.5 amos from the North wall, opposite the Menorah.",
+      "dimensionNote": "2 × 1 × 1.5 amos, North side of Kodesh. Superstructure: 4 golden snifin, 28 kanim half-tubes (14/stack), 12 Lechem HaPanim loaves (2×6), and 2 bazichei levonah.",
       "materials": "Gold-plated acacia wood with golden crown molding (זר זהב) and two carrying poles.",
       "pesukim": "Exodus 25:23–30; 37:10–16",
       "provenance": [
@@ -796,7 +883,7 @@
           "kind": "explicit",
           "claim": "2 × 1 × 1.5 amos, gold crown rim (זר), 1-tefach frame (מסגרת), 4 rings & 2 poles",
           "source": "Exodus 25:23–28",
-          "url": "https://www.sefaria.org/Exodus.25.10"
+          "url": "https://www.sefaria.org/Exodus.25.23"
         },
         {
           "kind": "derived",
@@ -809,6 +896,12 @@
           "claim": "Simplified stacked rectangles for the 12 loaves of Lechem HaPanim",
           "source": "Artistic simplification (exact loaf curvature debated in Menachos 94b)",
           "url": "https://www.sefaria.org/Menachot.98b"
+        },
+        {
+          "kind": "derived",
+          "claim": "Superstructure of 4 forked golden snifin, 28 kanim half-tubes (14 per stack), 12 loaves, and 2 bazichei levonah; Rashi teiva-perutza vs Rambam sefina-rokedes shape",
+          "source": "Rashi on Exodus 25:29; Rambam Temidin U’Musafin 5",
+          "url": "https://www.sefaria.org/Rashi_on_Exodus.25.29"
         }
       ],
       "commentary": [
@@ -821,7 +914,7 @@
           "note": "Clarifies the frame (מסגרת) of one tefach and the golden crown representing royalty."
         }
       ],
-      "sourceUrl": "https://www.sefaria.org/Exodus.25.10"
+      "sourceUrl": "https://www.sefaria.org/Exodus.25.23"
     },
     {
       "id": "menorah",
@@ -841,7 +934,7 @@
           "kind": "explicit",
           "claim": "1 kikar pure hammered gold, central shaft + 6 branches, 22 cups, 11 knobs, 9 flowers",
           "source": "Exodus 25:31–39",
-          "url": "https://www.sefaria.org/Exodus.25.10"
+          "url": "https://www.sefaria.org/Exodus.25.31"
         },
         {
           "kind": "derived",
@@ -892,7 +985,7 @@
           "kind": "explicit",
           "claim": "1 × 1 × 2 amos, acacia wood overlaid in gold, 4 horns, golden crown rim",
           "source": "Exodus 30:1–6",
-          "url": "https://www.sefaria.org/Exodus.30.18"
+          "url": "https://www.sefaria.org/Exodus.30.1"
         },
         {
           "kind": "derived",
@@ -904,7 +997,7 @@
           "kind": "assumed",
           "claim": "Horn height ratio (~0.22 amah)",
           "source": "Proportional visual estimate",
-          "url": "https://www.sefaria.org/Exodus.30.18"
+          "url": "https://www.sefaria.org/Exodus.30.1"
         }
       ],
       "commentary": [
@@ -917,7 +1010,7 @@
           "note": "Emphasizes its role as the culminating daily service uniting the physical offerings outside with the inner sanctuary."
         }
       ],
-      "sourceUrl": "https://www.sefaria.org/Exodus.30.18"
+      "sourceUrl": "https://www.sefaria.org/Exodus.30.1"
     },
     {
       "id": "mizbeach-nechoshes",
@@ -1126,7 +1219,7 @@
   "sources": [
     {
       "id": "exodus-25-10",
-      "label": "Exodus 25:10 (Aron, Shulchan, Menorah)",
+      "label": "Exodus 25:10 (Aron HaBris)",
       "url": "https://www.sefaria.org/Exodus.25.10"
     },
     {
@@ -1141,12 +1234,12 @@
     },
     {
       "id": "exodus-27-1",
-      "label": "Exodus 27:1 (Mizbeach HaNechoshes & Chatzer)",
+      "label": "Exodus 27:1 (Mizbeach HaNechoshes)",
       "url": "https://www.sefaria.org/Exodus.27.1"
     },
     {
       "id": "exodus-30-18",
-      "label": "Exodus 30:18 (Kiyor & Mizbeach HaZahav)",
+      "label": "Exodus 30:18 (Kiyor)",
       "url": "https://www.sefaria.org/Exodus.30.18"
     },
     {
@@ -1258,6 +1351,61 @@
       "id": "rambam-beis-habechira-3",
       "label": "Rambam, Mishneh Torah, Beis HaBechira 3",
       "url": "https://www.sefaria.org/Mishneh_Torah,_The_Chosen_Temple.3"
+    },
+    {
+      "id": "rashi-exodus-25-29",
+      "label": "Rashi on Exodus 25:29 (Lechem HaPanim & Kanim)",
+      "url": "https://www.sefaria.org/Rashi_on_Exodus.25.29"
+    },
+    {
+      "id": "rambam-temidin-5",
+      "label": "Rambam, Hilchos Temidin U’Musafin 5 (Showbread)",
+      "url": "https://www.sefaria.org/Mishneh_Torah,_Daily_Offerings_and_Additional_Offerings.5"
+    },
+    {
+      "id": "sefaria-showbread",
+      "label": "Sefaria Topic: Showbread (Lechem HaPanim)",
+      "url": "https://www.sefaria.org/topics/showbread"
+    },
+    {
+      "id": "yoma-54a",
+      "label": "Yoma 54a (Aron Poles Pressing Paroches)",
+      "url": "https://www.sefaria.org/Yoma.54a"
+    },
+    {
+      "id": "zevachim-59b",
+      "label": "Zevachim 59b (Chatzer Height: 5 vs 15 Amos)",
+      "url": "https://www.sefaria.org/Zevachim.59b"
+    },
+    {
+      "id": "exodus-27-18",
+      "label": "Exodus 27:18 (Chatzer Height 5 Amos)",
+      "url": "https://www.sefaria.org/Exodus.27.18"
+    },
+    {
+      "id": "exodus-25-23",
+      "label": "Exodus 25:23 (Shulchan HaPanim)",
+      "url": "https://www.sefaria.org/Exodus.25.23"
+    },
+    {
+      "id": "exodus-25-31",
+      "label": "Exodus 25:31 (Menorah HaZahav)",
+      "url": "https://www.sefaria.org/Exodus.25.31"
+    },
+    {
+      "id": "exodus-26-15",
+      "label": "Exodus 26:15 (Kerashim Planks)",
+      "url": "https://www.sefaria.org/Exodus.26.15"
+    },
+    {
+      "id": "exodus-27-9",
+      "label": "Exodus 27:9 (Chatzer Hangings)",
+      "url": "https://www.sefaria.org/Exodus.27.9?lang=bi&with=Translations"
+    },
+    {
+      "id": "exodus-30-1",
+      "label": "Exodus 30:1 (Mizbeach HaZahav / Ketores)",
+      "url": "https://www.sefaria.org/Exodus.30.1"
     }
   ],
   "verificationChecks": [
@@ -1332,6 +1480,30 @@
       "label": "27 verified Sefaria primary-source URLs",
       "status": "pass",
       "detail": "Includes Sforno, Or HaChaim, Kli Yakar, Rambam, Menachot 28b, Zevachim 62a, Yoma 54a, and Midrash Rabbah/Tanchuma"
+    },
+    {
+      "id": "chk-shulchan-superstructure",
+      "label": "Shulchan superstructure (4 snifin, 28 kanim, 12 loaves, 2 bazichin)",
+      "status": "pass",
+      "detail": "Verified against Exodus 25:29–30, Rashi, and Rambam Temidin U’Musafin 5"
+    },
+    {
+      "id": "chk-aron-poles-axis",
+      "label": "Aron poles strictly East–West projecting toward Paroches",
+      "status": "pass",
+      "detail": "Fixed 90° rotation bug: body 2.5 N–S × 1.5 E–W; poles run along X axis in ew-push"
+    },
+    {
+      "id": "chk-chatzer-height-toggle",
+      "label": "Chatzer height machlokes toggle (5 vs 15 amos)",
+      "status": "pass",
+      "detail": "Exodus 27:18 / R’ Yose (5 amos) vs R’ Yehuda (15 amos, Zevachim 59b)"
+    },
+    {
+      "id": "chk-no-zfighting",
+      "label": "Non-coplanar layer elevation offsets (zero z-fighting)",
+      "status": "pass",
+      "detail": "Distinct Y offsets for ground, grid, floor, yerios, kapores, and Shulchan stack + tightened near/far planes"
     }
   ]
 }

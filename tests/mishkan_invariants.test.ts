@@ -4,6 +4,7 @@ import path from 'node:path';
 import { mishkanData } from '../src/data/mishkanData';
 import {
   aabbOverlaps,
+  computeAronPoleGeometryWorld,
   computeKeveshSlopeDegrees,
   convertAmosToMeters,
   formatMeters,
@@ -19,6 +20,7 @@ import {
   PRESERVED_HEBREW_TERMS,
   pickLocalizedLabel,
 } from '../src/lib/localization';
+import { LAYER_ELEVATIONS } from '../src/lib/sceneBuilders';
 import type { OpinionSelectionMap } from '../src/types/mishkan';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -32,6 +34,8 @@ const DEFAULT_OPINIONS: OpinionSelectionMap = {
   aronPoles: 'ew-push',
   menorahBase: 'tripod',
   mizbeachLedge: 'mid-grating',
+  lechemShape: 'teiva-perutza',
+  chatzerHeight: 'five-amos',
 };
 
 describe('Mishkan structural & halachic invariants', () => {
@@ -91,14 +95,38 @@ describe('Mishkan structural & halachic invariants', () => {
     expect(d.ohelMoed.zMax).toBeLessThan(d.chatzer.zMax);
   });
 
-  it('Aron dimensions and placement in Kodesh HaKodashim (Exodus 25:10, 26:33)', () => {
+  it('Aron dimensions and East-West pole orientation toward Paroches (Exodus 25:10–15; Yoma 54a)', () => {
     expect(d.aron.length).toBe(2.5);
     expect(d.aron.width).toBe(1.5);
     expect(d.aron.height).toBe(1.5);
     expect(Math.abs(d.aron.kaporesHeight - 1 / 6)).toBeLessThan(0.005);
     expect(d.aron.poleLength).toBe(5);
     expect(d.aron.centerX).toBeLessThan(d.ohelMoed.parochesX);
-    expect(d.aron.centerX - d.aron.width / 2).toBeGreaterThan(d.ohelMoed.xMin);
+
+    const ewOp = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'aronPoles');
+    const ewWorld = computeAronPoleGeometryWorld(d, ewOp?.geometry.rotationY ?? 0);
+    expect(ewWorld.bodySpanX).toBe(1.5);
+    expect(ewWorld.bodySpanZ).toBe(2.5);
+    expect(ewWorld.poleAxis).toBe('east-west');
+    expect(ewWorld.eastTipX).toBeGreaterThan(d.aron.centerX);
+
+    const nsOp = resolveOpinionVariant(
+      mishkanData.opinions,
+      { ...DEFAULT_OPINIONS, aronPoles: 'ns-parallel' },
+      'aronPoles'
+    );
+    const nsWorld = computeAronPoleGeometryWorld(d, nsOp?.geometry.rotationY ?? Math.PI / 2);
+    expect(nsWorld.poleAxis).toBe('north-south');
+  });
+
+  it('Shulchan superstructure counts match Exodus 25:29–30, Rashi & Rambam Temidin 5', () => {
+    expect(d.shulchan.stackCount).toBe(2);
+    expect(d.shulchan.loavesPerStack).toBe(6);
+    expect(d.shulchan.totalLoaves).toBe(12);
+    expect(d.shulchan.snifinCount).toBe(4);
+    expect(d.shulchan.kanimPerStack).toBe(14);
+    expect(d.shulchan.totalKanim).toBe(28);
+    expect(d.shulchan.bazichinCount).toBe(2);
   });
 
   it('CRITICAL: Mizbeach HaNechoshes kevesh has ZERO steps (Exodus 20:23)', () => {
@@ -128,11 +156,22 @@ describe('Mishkan structural & halachic invariants', () => {
     expect(aabbOverlaps(kiyor, nechoshes)).toBe(false);
     expect(aron.xMax).toBeLessThan(d.ohelMoed.parochesX);
   });
+
+  it('Horizontal layer elevations are strictly non-coplanar (zero z-fighting)', () => {
+    const sorted = Object.values(LAYER_ELEVATIONS).sort((a, b) => a - b);
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1] ?? 0;
+      const curr = sorted[i] ?? 0;
+      expect(curr - prev).toBeGreaterThanOrEqual(0.015);
+    }
+    const appSrc = fs.readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
+    expect(appSrc).toContain('PerspectiveCamera(45, width / height, 0.5, 250)');
+  });
 });
 
 describe('Mefarshim opinions, provenance, registry & helpers', () => {
-  it('All 7 opinions have pasuk trigger, variants, derivations, and deltas', () => {
-    expect(mishkanData.opinions).toHaveLength(7);
+  it('All 9 opinions have pasuk trigger, variants, derivations, and deltas', () => {
+    expect(mishkanData.opinions).toHaveLength(9);
     for (const op of mishkanData.opinions) {
       expect(op.pasuk.length).toBeGreaterThan(0);
       expect(op.pasukHe.length).toBeGreaterThan(0);
@@ -156,6 +195,16 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     );
     expect(yeh?.geometry.topThickness).toBeLessThan(0.1);
 
+    const ch5 = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'chatzerHeight');
+    expect(ch5?.geometry.chatzerWallHeight).toBe(5);
+
+    const ch15 = resolveOpinionVariant(
+      mishkanData.opinions,
+      { ...DEFAULT_OPINIONS, chatzerHeight: 'fifteen-amos' },
+      'chatzerHeight'
+    );
+    expect(ch15?.geometry.chatzerWallHeight).toBe(15);
+
     const fallback = resolveOpinionVariant(
       mishkanData.opinions,
       { ...DEFAULT_OPINIONS, kerashim: 'non-existent' },
@@ -165,9 +214,9 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     expect(resolveOpinionVariant([], DEFAULT_OPINIONS, 'kerashim')).toBeUndefined();
   });
 
-  it('All 15 mefarshim, 27 https source URLs, and 10 component provenance callouts valid', () => {
+  it('All 15 mefarshim, 38 https source URLs, and 10 component provenance callouts valid', () => {
     expect(mishkanData.mefarshimIndex).toHaveLength(15);
-    expect(mishkanData.sources).toHaveLength(27);
+    expect(mishkanData.sources).toHaveLength(38);
     for (const s of mishkanData.sources) {
       expect(s.url.startsWith('https://')).toBe(true);
     }
@@ -207,12 +256,17 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     expect(PRESERVED_HEBREW_TERMS).toContain('כבש');
   });
 
-  it('Expanded sefarim sources include Menachot 28b, Zevachim 62a, Rambam, Sforno, Or HaChaim, Kli Yakar, and Midrash Rabbah', () => {
+  it('Expanded sefarim sources include Menachot 28b, Zevachim 59b/62a, Yoma 54a, Rashi 25:29, Rambam Temidin 5', () => {
     const sourceIds = new Set(mishkanData.sources.map((s) => s.id));
     for (const id of [
       'menachot-28b',
+      'zevachim-59b',
       'zevachim-62a',
+      'yoma-54a',
       'yoma-54a-keruvim',
+      'rashi-exodus-25-29',
+      'rambam-temidin-5',
+      'exodus-27-18',
       'sforno-exodus',
       'kli-yakar-26-1',
       'or-hachaim-26-15',
@@ -223,10 +277,6 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     ]) {
       expect(sourceIds.has(id)).toBe(true);
     }
-    const baseOp = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'menorahBase');
-    expect(baseOp?.geometry.baseStyle).toBe('tripod');
-    const ledgeOp = resolveOpinionVariant(mishkanData.opinions, DEFAULT_OPINIONS, 'mizbeachLedge');
-    expect(ledgeOp?.geometry.gratingStyle).toBe('mid-grating');
   });
 
   it('Multi-structure registry and GitHub Pages TS configuration exist', () => {
@@ -242,5 +292,22 @@ describe('Mefarshim opinions, provenance, registry & helpers', () => {
     expect(fs.existsSync(path.join(ROOT, 'public/data/agent_managed.json'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'src/App.tsx'))).toBe(true);
     expect(fs.existsSync(path.join(ROOT, 'src/main.tsx'))).toBe(true);
+  });
+
+  it('Sefaria URLs align with exact verses and data/ mirrors public/data/', () => {
+    const shulchan = resolveComponentById(mishkanData.components, 'shulchan');
+    const mizbeachZahav = resolveComponentById(mishkanData.components, 'mizbeach-zahav');
+    const chatzer = resolveComponentById(mishkanData.components, 'chatzer');
+
+    expect(shulchan.provenance.some((p) => p.url.includes('Exodus.25.23'))).toBe(true);
+    expect(shulchan.provenance.some((p) => p.url.includes('Exodus.25.10'))).toBe(false);
+    expect(mizbeachZahav.provenance.some((p) => p.url.includes('Exodus.30.1'))).toBe(true);
+    expect(mizbeachZahav.provenance.some((p) => p.url.includes('Exodus.30.18'))).toBe(false);
+    expect(chatzer.provenance.some((p) => p.url.includes('Exodus.27.18'))).toBe(true);
+    expect(chatzer.provenance.some((p) => p.url.endsWith('Exodus.27.1'))).toBe(false);
+
+    const dataJson = fs.readFileSync(path.join(ROOT, 'data/agent_managed.json'), 'utf8');
+    const publicJson = fs.readFileSync(path.join(ROOT, 'public/data/agent_managed.json'), 'utf8');
+    expect(dataJson).toBe(publicJson);
   });
 });

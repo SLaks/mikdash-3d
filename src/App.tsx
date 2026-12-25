@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   BookOpen,
   CheckCircle2,
@@ -26,8 +27,11 @@ import {
   applyLayerState,
   buildMishkanLayers,
   disposeObject3D,
+  LAYER_ELEVATIONS,
 } from './lib/sceneBuilders';
 import type { LayerGroupRecord } from './lib/sceneBuilders';
+import { createMishkanTextureLibrary } from './lib/textures';
+import type { MishkanTextureLibrary } from './lib/textures';
 import type {
   CameraPreset,
   Language,
@@ -44,6 +48,8 @@ const INITIAL_OPINIONS: OpinionSelectionMap = {
   aronPoles: 'ew-push',
   menorahBase: 'tripod',
   mizbeachLedge: 'mid-grating',
+  lechemShape: 'teiva-perutza',
+  chatzerHeight: 'five-amos',
 };
 
 const INITIAL_LAYERS: LayerVisibilityMap = {
@@ -75,6 +81,7 @@ export default function App() {
   const controlsRef = useRef<OrbitControls | null>(null);
   const layersGroupRef = useRef<LayerGroupRecord | null>(null);
   const rootBuildRef = useRef<THREE.Group | null>(null);
+  const texturesRef = useRef<MishkanTextureLibrary | null>(null);
 
   const amahStandard = useMemo(
     () => resolveAmahStandard(mishkanData.amahStandards, activeAmahId),
@@ -97,7 +104,7 @@ export default function App() {
 
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 480;
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.2, 400);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.5, 250);
     camera.position.set(62, 34, 58);
 
     let renderer: THREE.WebGLRenderer;
@@ -114,6 +121,18 @@ export default function App() {
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+
+    const textures = createMishkanTextureLibrary();
+    texturesRef.current = textures;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -141,15 +160,25 @@ export default function App() {
 
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({ color: 0xe3d3b6, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({
+        color: 0xe3d3b6,
+        roughness: 0.95,
+        ...(textures.desertSand.map
+          ? {
+              map: textures.desertSand.map,
+              bumpMap: textures.desertSand.bumpMap ?? undefined,
+              bumpScale: 0.04,
+            }
+          : {}),
+      })
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.02;
+    ground.position.y = LAYER_ELEVATIONS.ground;
     ground.receiveShadow = true;
     scene.add(ground);
 
     const grid = new THREE.GridHelper(120, 24, 0xc3b090, 0xd8c8ac);
-    grid.position.y = 0;
+    grid.position.y = LAYER_ELEVATIONS.grid;
     scene.add(grid);
 
     const rootGroup = new THREE.Group();
@@ -210,6 +239,9 @@ export default function App() {
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       disposeObject3D(scene);
+      envRT.dispose();
+      textures.dispose();
+      texturesRef.current = null;
       controls.dispose();
       renderer.dispose();
       rootBuildRef.current = null;
@@ -227,7 +259,7 @@ export default function App() {
     disposeObject3D(rootGroup);
     rootGroup.clear();
 
-    const layers = buildMishkanLayers(mishkanData, opinionSelections);
+    const layers = buildMishkanLayers(mishkanData, opinionSelections, texturesRef.current ?? undefined);
     applyLayerState(layers, visibleLayers, explodePct);
     layersGroupRef.current = layers;
 

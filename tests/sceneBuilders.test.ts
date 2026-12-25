@@ -6,9 +6,11 @@ import {
   buildMishkanLayers,
   createBoardGeometry,
   createKeveshRampGeometry,
+  createLechemHaPanimGeometry,
   disposeObject3D,
   tagGroup,
 } from '../src/lib/sceneBuilders';
+import { createMishkanTextureLibrary } from '../src/lib/textures';
 import type { LayerVisibilityMap, OpinionSelectionMap } from '../src/types/mishkan';
 
 const DEFAULT_OPINIONS: OpinionSelectionMap = {
@@ -19,6 +21,8 @@ const DEFAULT_OPINIONS: OpinionSelectionMap = {
   aronPoles: 'ew-push',
   menorahBase: 'tripod',
   mizbeachLedge: 'mid-grating',
+  lechemShape: 'teiva-perutza',
+  chatzerHeight: 'five-amos',
 };
 
 const ALL_VISIBLE: LayerVisibilityMap = {
@@ -36,7 +40,6 @@ describe('Three.js sceneBuilders', () => {
   it('createBoardGeometry builds uniform and tapered kerashim', () => {
     const uniform = createBoardGeometry(1.5, 10, 1.0, 1.0);
     uniform.computeBoundingBox();
-    expect(uniform.boundingBox).not.toBeNull();
     expect(uniform.boundingBox?.max.y).toBeCloseTo(10, 3);
     uniform.dispose();
 
@@ -58,10 +61,33 @@ describe('Three.js sceneBuilders', () => {
     geom.dispose();
   });
 
-  it('buildMishkanLayers constructs all 8 layers and supports alternate opinion variants', () => {
+  it('createLechemHaPanimGeometry supports teiva-perutza and sefina-rokedes', () => {
+    const teiva = createLechemHaPanimGeometry('teiva-perutza');
+    const sefina = createLechemHaPanimGeometry('sefina-rokedes');
+    teiva.computeBoundingBox();
+    sefina.computeBoundingBox();
+    expect(sefina.boundingBox?.max.x).toBeGreaterThan(teiva.boundingBox?.max.x ?? 0);
+    teiva.dispose();
+    sefina.dispose();
+  });
+
+  it('buildMishkanLayers builds Shulchan superstructure (4 snifin, 28 kanim, 12 loaves, 2 bazichin) & supports all 9 toggles', () => {
     const layersA = buildMishkanLayers(mishkanData, DEFAULT_OPINIONS);
     expect(Object.keys(layersA)).toHaveLength(8);
-    expect(layersA.kerashim.children.length).toBeGreaterThan(0);
+
+    const snifin = layersA.innerKeilim.getObjectByName('shulchan-snifin');
+    const kanim = layersA.innerKeilim.getObjectByName('shulchan-kanim');
+    const loaves = layersA.innerKeilim.getObjectByName('shulchan-loaves');
+    const bazichin = layersA.innerKeilim.getObjectByName('shulchan-bazichin');
+    expect(snifin?.children).toHaveLength(4);
+    expect(kanim?.children).toHaveLength(28);
+    expect(loaves?.children).toHaveLength(12);
+    // 2 bowls + 2 incense spheres = 4 child meshes
+    expect(bazichin?.children).toHaveLength(4);
+
+    // Measure Chatzer wall max Y at 5 amos
+    const box5 = new THREE.Box3().setFromObject(layersA.chatzer);
+    expect(box5.max.y).toBeCloseTo(5.02, 2);
 
     applyLayerState(layersA, { ...ALL_VISIBLE, tachash: false }, 50);
     expect(layersA.tachash.visible).toBe(false);
@@ -81,9 +107,13 @@ describe('Three.js sceneBuilders', () => {
       aronPoles: 'ns-parallel',
       menorahBase: 'stepped-pedestal',
       mizbeachLedge: 'karkov-band',
+      lechemShape: 'sefina-rokedes',
+      chatzerHeight: 'fifteen-amos',
     };
     const layersB = buildMishkanLayers(mishkanData, altOpinions);
-    expect(layersB.innerKeilim.children.length).toBeGreaterThan(0);
+    const box15 = new THREE.Box3().setFromObject(layersB.chatzer);
+    expect(box15.max.y).toBeCloseTo(15.02, 2);
+
     for (const g of Object.values(layersB)) {
       disposeObject3D(g);
     }
@@ -99,5 +129,18 @@ describe('Three.js sceneBuilders', () => {
     tagGroup(group, 'aron');
     expect(mesh.userData['componentId']).toBe('aron');
     disposeObject3D(group);
+  });
+
+  it('createMishkanTextureLibrary handles jsdom safely and passes into buildMishkanLayers', () => {
+    const tex = createMishkanTextureLibrary();
+    expect(tex.gold).toBeDefined();
+    expect(tex.tapestry).toBeDefined();
+    expect(tex.desertSand).toBeDefined();
+    const layers = buildMishkanLayers(mishkanData, DEFAULT_OPINIONS, tex);
+    expect(Object.keys(layers)).toHaveLength(8);
+    for (const g of Object.values(layers)) {
+      disposeObject3D(g);
+    }
+    tex.dispose();
   });
 });

@@ -27,7 +27,9 @@ export type OpinionId =
   | 'menorah'
   | 'aronPoles'
   | 'menorahBase'
-  | 'mizbeachLedge';
+  | 'mizbeachLedge'
+  | 'lechemShape'
+  | 'chatzerHeight';
 
 export type ProvenanceKind = 'explicit' | 'derived' | 'assumed';
 
@@ -127,6 +129,13 @@ export interface ShulchanDimensions {
   readonly length: number;
   readonly width: number;
   readonly height: number;
+  readonly stackCount: number;
+  readonly loavesPerStack: number;
+  readonly totalLoaves: number;
+  readonly snifinCount: number;
+  readonly kanimPerStack: number;
+  readonly totalKanim: number;
+  readonly bazichinCount: number;
 }
 
 export interface MenorahDimensions {
@@ -183,6 +192,8 @@ export interface OpinionGeometry {
   readonly poleSpan?: number;
   readonly baseStyle?: 'tripod' | 'stepped-pedestal';
   readonly gratingStyle?: 'karkov-band' | 'mid-grating';
+  readonly loafShape?: 'teiva-perutza' | 'sefina-rokedes';
+  readonly chatzerWallHeight?: number;
 }
 
 export interface OpinionVariant {
