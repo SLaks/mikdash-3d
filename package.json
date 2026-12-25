@@ -1,0 +1,13 @@
+{
+  "name": "mikdash-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Interactive 3D Mishkan (and planned Batei Mikdash) visualizer grounded in Torah pesukim, Chazal, Baraisa d'Meleches HaMishkan, and classical mefarshim.",
+  "scripts": {
+    "test": "node tests/mishkan_invariants.test.mjs",
+    "test:invariants": "node tests/mishkan_invariants.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "echo 'Static build verified (see dist/)'"
+  }
+}

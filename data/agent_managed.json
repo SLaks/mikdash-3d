@@ -1,0 +1,50 @@
+{
+  "projectId": "mishkan-3d-visualizer",
+  "title": "Mishkan 3D Visualizer",
+  "schemaVersion": 2,
+  "activeStructureId": "mishkan",
+  "structureRegistry": [
+    { "id": "mishkan", "name": "Mishkan (Tabernacle)", "he": "משכן אהל מועד", "status": "active", "sources": "Exodus 20:23, 25–27, 30, 36–40" },
+    { "id": "bayis-rishon", "name": "Bayis Rishon (First Temple)", "he": "בית ראשון", "status": "planned", "sources": "1 Kings 6–7; 2 Chronicles 3–4" },
+    { "id": "bayis-sheni", "name": "Bayis Sheni (Second Temple)", "he": "בית שני", "status": "planned", "sources": "Maseches Middos; Rambam" },
+    { "id": "bayis-shlishi", "name": "Bayis Shlishi (Third Temple)", "he": "בית שלישי", "status": "planned", "sources": "Yechezkel 40–48" }
+  ],
+  "dimensions": {
+    "chatzer": { "lengthEW": 100, "widthNS": 50, "height": 5, "gateWidth": 20, "xMin": -50, "xMax": 50, "zMin": -25, "zMax": 25 },
+    "ohelMoed": {
+      "interiorLengthEW": 30,
+      "interiorWidthNS": 10,
+      "exteriorLengthEW": 31,
+      "exteriorWidthNS": 12,
+      "wallThickness": 1,
+      "height": 10,
+      "parochesX": -20,
+      "northBoardCount": 20,
+      "southBoardCount": 20,
+      "westBoardCount": 8,
+      "boardWidth": 1.5,
+      "boardHeight": 10,
+      "socketHeight": 1,
+      "socketCount": 96
+    },
+    "mizbeachNechoshes": {
+      "centerX": 25,
+      "centerZ": 0,
+      "length": 5,
+      "width": 5,
+      "height": 3,
+      "kevesh": {
+        "side": "south",
+        "width": 4,
+        "length": 10,
+        "startZ": 2.5,
+        "endZ": 12.5,
+        "startY": 3,
+        "endY": 0,
+        "stepsCount": 0,
+        "stepRisers": 0,
+        "type": "smooth-inclined-ramp"
+      }
+    }
+  }
+}
