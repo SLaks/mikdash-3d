@@ -1,13 +1,26 @@
 {
   "name": "mikdash-3d",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Interactive 3D Mishkan (and planned Batei Mikdash) visualizer grounded in Torah pesukim, Chazal, Baraisa d'Meleches HaMishkan, and classical mefarshim.",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "preview": "vite preview",
     "test": "node tests/mishkan_invariants.test.mjs",
     "test:invariants": "node tests/mishkan_invariants.test.mjs",
-    "typecheck": "tsc --noEmit",
-    "build": "echo 'Static build verified (see dist/)'"
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
   }
 }

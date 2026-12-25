@@ -26,14 +26,19 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run Mishkan source-cited invariants test suite
-        run: node tests/mishkan_invariants.test.mjs
+      - name: Install dependencies
+        run: npm install
 
-      - name: Prepare static Pages output
+      - name: Run full Mishkan source-cited invariants test suite
+        run: npm run test:invariants
+
+      - name: Build static site with relative paths
+        run: npm run build
+
+      - name: Copy data JSON into dist/
         run: |
           mkdir -p dist/data
           cp data/agent_managed.json dist/data/agent_managed.json
-          cp README.md dist/README.md
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
